@@ -1,0 +1,7 @@
+.godot/
+.mcp/
+build/
+*.ipa
+xcuserdata/
+.DS_Store
+.mcp/
