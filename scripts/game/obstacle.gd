@@ -1,40 +1,42 @@
 class_name Obstacle
 extends Area2D
 ## Препятствие: "low"/"wide" — перепрыгнуть, "high" — подкат.
+## Спрайты отрендерены в Blender (art_src/obstacles.py) с прозрачным фоном.
+## Окно рендера у каждого вида своё (span x span вокруг (0, cz)); Sprite2D
+## масштабирован в 0.25 и якорится верхним левым углом, коллизия — прежняя.
+
+const INFO := {
+	"low": {
+		"texture": preload("res://art/obstacles/low.png"),
+		"span": 76.0, "cz": 32.0, "size": Vector2(48.0, 64.0), "cy": -32.0,
+	},
+	"wide": {
+		"texture": preload("res://art/obstacles/wide.png"),
+		"span": 152.0, "cz": 26.0, "size": Vector2(140.0, 58.0), "cy": -29.0,
+	},
+	"high": {
+		# Висит в воздухе: под ним остаётся щель 64 px под подкат.
+		"texture": preload("res://art/obstacles/high.png"),
+		"span": 96.0, "cz": 102.0, "size": Vector2(48.0, 72.0), "cy": -100.0,
+	},
+}
 
 var speed := 520.0
 
 
 func setup(kind: String, run_speed: float) -> void:
 	speed = run_speed
+	var info: Dictionary = INFO.get(kind, INFO["low"])
 	var shape := $Shape as CollisionShape2D
-	var body := $Body as ColorRect
+	var body := $Body as Sprite2D
 
-	match kind:
-		"high":
-			# Висит в воздухе: под ним остаётся щель 64 px под подкат.
-			body.offset_left = -24.0
-			body.offset_right = 24.0
-			body.offset_top = -136.0
-			body.offset_bottom = -64.0
-			body.color = Color(0.95, 0.62, 0.28, 1.0)
-		"wide":
-			body.offset_left = -70.0
-			body.offset_right = 70.0
-			body.offset_top = -58.0
-			body.offset_bottom = 0.0
-			body.color = Color(0.85, 0.32, 0.42, 1.0)
-		_:
-			body.offset_left = -24.0
-			body.offset_right = 24.0
-			body.offset_top = -64.0
-			body.offset_bottom = 0.0
-			body.color = Color(0.85, 0.32, 0.42, 1.0)
+	body.texture = info["texture"]
+	body.position = Vector2(-info["span"] * 0.5, -(info["cz"] + info["span"] * 0.5))
 
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(body.offset_right - body.offset_left, body.offset_bottom - body.offset_top)
+	rect.size = info["size"]
 	shape.shape = rect
-	shape.position = Vector2(0.0, (body.offset_top + body.offset_bottom) * 0.5)
+	shape.position = Vector2(0.0, info["cy"])
 
 
 func _process(delta: float) -> void:

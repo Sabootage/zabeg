@@ -5,6 +5,8 @@ const START_SPEED := 520.0
 const SPEED_GROWTH := 12.0
 const MAX_SPEED := 1500.0
 const PIXELS_PER_POINT := 24.0
+## Фон в меню медленно едет (аттракт-режим), пока бегун разминается.
+const MENU_SPEED := 140.0
 
 var speed := START_SPEED
 var distance := 0.0
@@ -17,6 +19,9 @@ var swipe_used := false
 
 @onready var player: Player = $World/Player
 @onready var track: Track = $World/Track
+@onready var road: Road = $World/Road
+@onready var backdrop_far: Backdrop = $World/BackdropFar
+@onready var backdrop_near: Backdrop = $World/BackdropNear
 @onready var hud: Control = $UI/HUD
 @onready var menu: Control = $UI/Menu
 @onready var game_over: Control = $UI/GameOver
@@ -45,6 +50,7 @@ func show_menu() -> void:
 	hud.visible = false
 	game_over.visible = false
 	player.reset()
+	_set_scroll_speed(MENU_SPEED)
 	best_label.text = "Рекорд: %d" % Progress.best_score
 	menu_best.text = "Рекорд: %d" % Progress.best_score
 
@@ -60,6 +66,7 @@ func start_run() -> void:
 	best_label.text = "Рекорд: %d" % Progress.best_score
 	player.reset()
 	track.reset()
+	_set_scroll_speed(speed)
 	_update_score()
 
 
@@ -69,10 +76,17 @@ func _process(delta: float) -> void:
 	speed = minf(speed + SPEED_GROWTH * delta, MAX_SPEED)
 	distance += speed * delta
 	track.speed = speed
+	_set_scroll_speed(speed)
 	var value := int(distance / PIXELS_PER_POINT)
 	if value != score:
 		score = value
 		_update_score()
+
+
+func _set_scroll_speed(value: float) -> void:
+	road.speed = value
+	backdrop_far.speed = value
+	backdrop_near.speed = value
 
 
 func _update_score() -> void:
@@ -84,6 +98,7 @@ func _on_player_hit() -> void:
 		return
 	running = false
 	track.stop()
+	_set_scroll_speed(0.0)
 	player.die()
 	var record := Progress.submit_score(score)
 	result_label.text = str(score)

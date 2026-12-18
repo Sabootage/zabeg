@@ -1,8 +1,13 @@
-[gd_scene load_steps=9 format=3 uid="uid://c0runnermain01"]
+[gd_scene load_steps=12 format=3 uid="uid://c0runnermain01"]
 
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
 [ext_resource type="PackedScene" uid="uid://c0runnerply01" path="res://scenes/game/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/game/track.gd" id="3_track"]
+[ext_resource type="Script" path="res://scripts/game/backdrop.gd" id="4_backdrop"]
+[ext_resource type="Script" path="res://scripts/game/road.gd" id="5_road"]
+[ext_resource type="Texture2D" path="res://art/env/moon.png" id="6_moon"]
+[ext_resource type="Texture2D" path="res://art/env/skyline_far.png" id="7_far"]
+[ext_resource type="Texture2D" path="res://art/env/skyline_near.png" id="8_near"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -14,18 +19,6 @@ width = 8
 height = 256
 fill_from = Vector2(0, 0)
 fill_to = Vector2(0, 1)
-
-[sub_resource type="Gradient" id="Gradient_moon"]
-offsets = PackedFloat32Array(0, 0.72, 1)
-colors = PackedColorArray(1, 0.95, 0.83, 0.95, 1, 0.95, 0.83, 0.35, 1, 0.95, 0.83, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_moon"]
-gradient = SubResource("Gradient_moon")
-width = 128
-height = 128
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1440, 80)
@@ -39,37 +32,54 @@ offset_bottom = 1280.0
 texture = SubResource("GradientTexture2D_sky")
 
 [node name="Moon" type="TextureRect" parent="."]
-offset_left = 440.0
-offset_top = 90.0
-offset_right = 700.0
-offset_bottom = 350.0
-texture = SubResource("GradientTexture2D_moon")
+offset_left = 352.0
+offset_top = 12.0
+offset_right = 768.0
+offset_bottom = 428.0
+mouse_filter = 2
+texture = ExtResource("6_moon")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="World" type="Node2D" parent="."]
 
+[node name="BackdropFar" type="Node2D" parent="World"]
+position = Vector2(0, 552)
+script = ExtResource("4_backdrop")
+layer_width = 1440.0
+parallax = 0.05
+
+[node name="First" type="TextureRect" parent="World/BackdropFar"]
+offset_right = 1440.0
+offset_bottom = 400.0
+mouse_filter = 2
+texture = ExtResource("7_far")
+expand_mode = 1
+
+[node name="BackdropNear" type="Node2D" parent="World"]
+position = Vector2(0, 628)
+script = ExtResource("4_backdrop")
+layer_width = 1440.0
+parallax = 0.14
+
+[node name="First" type="TextureRect" parent="World/BackdropNear"]
+offset_right = 1440.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("8_near")
+expand_mode = 1
+
 [node name="Floor" type="StaticBody2D" parent="World"]
 collision_layer = 4
 collision_mask = 0
 
-[node name="Ground" type="ColorRect" parent="World/Floor"]
-offset_left = -360.0
-offset_top = 940.0
-offset_right = 1080.0
-offset_bottom = 1280.0
-color = Color(0.09, 0.09, 0.15, 1)
-
-[node name="Edge" type="ColorRect" parent="World/Floor"]
-offset_left = -360.0
-offset_top = 936.0
-offset_right = 1080.0
-offset_bottom = 940.0
-color = Color(0.4, 0.35, 0.55, 1)
-
 [node name="Shape" type="CollisionShape2D" parent="World/Floor"]
 position = Vector2(360, 980)
 shape = SubResource("RectangleShape2D_floor")
+
+[node name="Road" type="Node2D" parent="World"]
+position = Vector2(0, 936)
+script = ExtResource("5_road")
 
 [node name="Track" type="Node2D" parent="World"]
 script = ExtResource("3_track")
@@ -109,7 +119,7 @@ offset_bottom = 1280.0
 [node name="Bg" type="ColorRect" parent="UI/Menu"]
 offset_right = 720.0
 offset_bottom = 1280.0
-color = Color(0.04, 0.05, 0.1, 0.9)
+color = Color(0.04, 0.05, 0.1, 0.62)
 
 [node name="Title" type="Label" parent="UI/Menu"]
 offset_top = 360.0

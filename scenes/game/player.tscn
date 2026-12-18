@@ -1,28 +1,76 @@
-[gd_scene load_steps=3 format=3 uid="uid://c0runnerply01"]
+[gd_scene load_steps=13 format=3 uid="uid://c0runnerply01"]
 
 [ext_resource type="Script" path="res://scripts/game/player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://art/player/run_0.png" id="2_run0"]
+[ext_resource type="Texture2D" path="res://art/player/run_1.png" id="3_run1"]
+[ext_resource type="Texture2D" path="res://art/player/run_2.png" id="4_run2"]
+[ext_resource type="Texture2D" path="res://art/player/run_3.png" id="5_run3"]
+[ext_resource type="Texture2D" path="res://art/player/run_4.png" id="6_run4"]
+[ext_resource type="Texture2D" path="res://art/player/run_5.png" id="7_run5"]
+[ext_resource type="Texture2D" path="res://art/player/jump.png" id="8_jump"]
+[ext_resource type="Texture2D" path="res://art/player/slide_0.png" id="9_slide0"]
+[ext_resource type="Texture2D" path="res://art/player/slide_1.png" id="10_slide1"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 24.0
 height = 92.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_run0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_run1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_run2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_run3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_run4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_run5")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_jump")
+}],
+"loop": true,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_slide0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_slide1")
+}],
+"loop": true,
+"name": &"slide",
+"speed": 5.0
+}]
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 1
 collision_mask = 4
 script = ExtResource("1_player")
 
-[node name="Body" type="ColorRect" parent="."]
-offset_left = -26.0
-offset_top = -92.0
-offset_right = 26.0
-color = Color(0.35, 0.78, 1, 1)
-
-[node name="Eye" type="ColorRect" parent="."]
-offset_left = 8.0
-offset_top = -78.0
-offset_right = 20.0
-offset_bottom = -64.0
-color = Color(1, 1, 1, 1)
+[node name="Body" type="AnimatedSprite2D" parent="."]
+position = Vector2(-10, -50)
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_player")
+animation = &"run"
+autoplay = "run"
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -46)

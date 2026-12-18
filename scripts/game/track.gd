@@ -1,31 +1,18 @@
 class_name Track
 extends Node2D
-## Процедурная генерация: препятствия едут справа налево, разметка — фон.
+## Процедурная генерация: препятствия едут справа налево.
+## Дорога и фон прокручиваются отдельно: road.gd и backdrop.gd.
 
 signal hit
 
 const OBSTACLE := preload("res://scenes/game/obstacle.tscn")
 const GROUND_Y := 940.0
 const SPAWN_X := 800.0
-const DASH_COUNT := 10
-const DASH_STEP := 160.0
 
 var speed := 520.0
 var running := false
 var travelled := 0.0
 var next_gap := 620.0
-
-var dashes: Array[ColorRect] = []
-
-
-func _ready() -> void:
-	for i in DASH_COUNT:
-		var dash := ColorRect.new()
-		dash.size = Vector2(56.0, 6.0)
-		dash.position = Vector2(i * DASH_STEP, GROUND_Y + 28.0)
-		dash.color = Color(1.0, 1.0, 1.0, 0.10)
-		add_child(dash)
-		dashes.append(dash)
 
 
 func reset() -> void:
@@ -42,11 +29,6 @@ func stop() -> void:
 
 
 func _process(delta: float) -> void:
-	for dash in dashes:
-		dash.position.x -= speed * 0.45 * delta
-		if dash.position.x < -DASH_STEP:
-			dash.position.x += DASH_STEP * DASH_COUNT
-
 	if not running:
 		return
 	travelled += speed * delta

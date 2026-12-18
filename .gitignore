@@ -5,3 +5,7 @@ build/
 xcuserdata/
 .DS_Store
 .mcp/
+
+# Исходники арта
+__pycache__/
+*.blend1
