@@ -29,6 +29,11 @@ var swipe_used := false
 
 func _ready() -> void:
 	randomize()
+	# HUD не должен перехватывать касания: свайпы ловит _unhandled_input.
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in hud.get_children():
+		if child is Control:
+			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player.hit.connect(_on_player_hit)
 	track.hit.connect(_on_player_hit)
 	show_menu()
